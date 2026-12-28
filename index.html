@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nguyễn Bá Hiếu | Liki   </title>
+<title>Nguyễn Bá Hiếu | Liki</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f6f4;--card:#fff;--ink:#10241c;--mute:#5a6b63;--board:#0d5c43;--copper:#b8641f;--line:#d5dfda}
@@ -27,13 +27,13 @@ summary{cursor:pointer;color:var(--board);font-weight:600;margin-top:8px}
 #bar button{width:100%;max-width:640px;display:block;margin:auto}
 dialog{width:min(94vw,460px);max-height:88vh;overflow-y:auto;border:0;border-radius:14px;padding:18px;color:var(--ink)}
 dialog::backdrop{background:#0008}
+.qty{display:flex;align-items:center;gap:8px;margin-top:10px}.qty input{width:64px;margin:0;text-align:center;padding:8px}
 .q button{padding:2px 11px;margin-left:6px}
 img{display:block;width:100%;max-width:280px;margin:10px auto}
-.note-ok{font-size:13px;color:var(--board);margin:4px 0 0;min-height:18px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1 id="name"></h1><p>Chọn linh kiện, chuyển khoản, shop xác nhận qua Zalo,ƯU ĐÃI MUA 2 SP ĐƯỢC FREE SHIP.</p></div></header>
+<header><div class="wrap"><h1 id="name"></h1><p>Chọn linh kiện, chuyển khoản, shop xác nhận qua Zalo. ƯU ĐÃI MUA 2 SP ĐƯỢC FREE SHIP.</p></div></header>
 <main class="wrap">
   <input id="search" placeholder="Tìm linh kiện (ví dụ: ESP32)">
   <div id="list"></div>
@@ -47,12 +47,12 @@ const SHOP = {
   name: "Nguyễn Bá Hiếu | Liki",
   zalo: "0985335398",
   api: "",         // dán link Google Apps Script (đuôi /exec) để lưu đơn
-  bank: "TCB",     // mã ngân hàng, vd "MB", "VCB", "TCB"
-  account: "19075080825014", // số tài khoản
-  owner: "NGUYEN BA HIEU",   // tên chủ tài khoản, không dấu
-  ship: 15000     // phí ship
+  bank: "TCB",        // mã ngân hàng, vd "MB", "VCB", "TCB"
+  account: "19075080825014",     // số tài khoản
+  owner: "NGUYEN BA HIEU",       // tên chủ tài khoản, không dấu
+  ship: 15000      // phí ship
 };
-const PRODUCTS = [ // [tên, giá, mô tả ngắn, mô tả chi tiết]
+const PRODUCTS = [ // [tên, giá, mô tả ngắn, mô tả chi tiết] - giá đang là giá ví dụ
   ["ESP32 DevKit V1", 90000, "Wi-Fi và Bluetooth", "Chip 2 nhân, tối đa 240 MHz, Wi-Fi 2,4 GHz và Bluetooth. Mức logic 3,3V, không đưa tín hiệu 5V thẳng vào chân."],
   ["ESP32-C3 Super Mini", 65000, "Nhỏ gọn, cổng Type-C", "Chip RISC-V 1 nhân 160 MHz, Wi-Fi 2,4 GHz và Bluetooth LE. Mức logic 3,3V."],
   ["STM32F103C8T6 Blue Pill", 50000, "ARM Cortex-M3 72 MHz", "Flash 64 KB, RAM 20 KB, mức logic 3,3V. Nạp qua ST-Link."],
@@ -67,138 +67,86 @@ const $ = id => document.getElementById(id);
 const money = n => n.toLocaleString("vi-VN") + "đ";
 const dlg = $("dlg");
 let cart = {};
-try { cart = JSON.parse(localStorage.getItem("cart2")) || {}; } catch {}
+try { cart = JSON.parse(localStorage.getItem("cart3")) || {}; } catch {}
 for (const i in cart) if (!PRODUCTS[i]) delete cart[i];
 
-const total = items => Object.entries(items).reduce((s, [i, q]) => s + PRODUCTS[i][1] * q, 0);
+const total = items => Object.entries(items).reduce((s,[i,q]) => s + PRODUCTS[i][1]*q, 0);
 
-function save() {
-  try { localStorage.setItem("cart2", JSON.stringify(cart)); } catch {}
-  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+const shipFee = items => Object.values(items).reduce((a,b) => a+b, 0) >= 2 ? 0 : SHOP.ship;
+const shipText = items => shipFee(items) ? money(shipFee(items)) : "Miễn phí";
+
+function save(){
+  try { localStorage.setItem("cart3", JSON.stringify(cart)); } catch {}
+  const n = Object.values(cart).reduce((a,b) => a+b, 0);
   $("cartBtn").textContent = `Giỏ hàng (${n}) - ${money(total(cart))}`;
 }
-
-function render() {
+function render(){
   const k = $("search").value.toLowerCase();
-  $("list").innerHTML = PRODUCTS.map((p, i) => !p[0].toLowerCase().includes(k) ? "" :
-    `<div class="item">
-      <div class="row"><b>${p[0]}</b><span class="price">${money(p[1])}</span></div>
-      <small>${p[2]}</small>
-      <details><summary>Xem mô tả</summary><p>${p[3]}</p></details>
-      <div class="acts">
-        <button onclick="add(${i},this)">Thêm giỏ hàng</button>
-        <button class="main" onclick="checkout({${i}:1})">Mua ngay</button>
-      </div>
-    </div>`).join("") || "<p>Không tìm thấy. Thử tên khác nhé.</p>";
+  $("list").innerHTML = PRODUCTS.map((p,i) => !p[0].toLowerCase().includes(k) ? "" :
+    `<div class="item"><div class="row"><b>${p[0]}</b><span class="price">${money(p[1])}</span></div>
+    <small>${p[2]}</small><details><summary>Xem mô tả</summary><p>${p[3]}</p></details><div class="qty">Số lượng <button onclick="step(${i},-1)" aria-label="Giảm">−</button><input id="q${i}" type="number" min="1" max="99" value="1" inputmode="numeric"><button onclick="step(${i},1)" aria-label="Tăng">+</button></div><div class="acts"><button onclick="add(${i},this)">Thêm giỏ hàng</button>
+    <button class="main" onclick="checkout({${i}:qty(${i})})">Mua ngay</button></div></div>`).join("")
+    || "<p>Không tìm thấy. Thử tên khác nhé.</p>";
 }
-
-function add(i, b) {
-  cart[i] = (cart[i] || 0) + 1;
-  save();
-  b.textContent = "Đã thêm";
-  setTimeout(() => b.textContent = "Thêm giỏ hàng", 900);
+const qty = i => Math.min(99, Math.max(1, parseInt($("q"+i).value) || 1));
+function step(i,d){ $("q"+i).value = Math.min(99, Math.max(1, qty(i)+d)); }
+function add(i,b){
+  cart[i] = (cart[i]||0) + qty(i); save();
+  b.textContent = "Đã thêm"; setTimeout(() => b.textContent = "Thêm giỏ hàng", 900);
 }
-
-function show(html) {
-  dlg.innerHTML = html + `<p style="margin-bottom:0"><button onclick="dlg.close()">Đóng</button></p>`;
+function show(html){
+  dlg.innerHTML = html + `<p><button onclick="dlg.close()">Đóng</button></p>`;
   if (!dlg.open) dlg.showModal();
 }
-
-function change(i, d) {
-  cart[i] += d;
-  if (cart[i] < 1) delete cart[i];
-  save();
-  openCart();
+function change(i,d){
+  cart[i] += d; if (cart[i] < 1) delete cart[i];
+  save(); openCart();
 }
-
-function openCart() {
-  const rows = Object.entries(cart).map(([i, q]) =>
-    `<div class="row">
-      <span>${PRODUCTS[i][0]}</span>
-      <span class="q" style="white-space:nowrap">
-        <button onclick="change(${i},-1)">−</button> ${q}<button onclick="change(${i},1)">+</button>
-      </span>
-    </div>
-    <p class="price" style="margin:4px 0 12px">${money(PRODUCTS[i][1] * q)}</p>`
-  ).join("");
-  show(
-    `<h3>Giỏ hàng</h3>` +
-    (rows
-      ? rows + `<p>Tạm tính (chưa gồm ship): <b class="price">${money(total(cart))}</b></p><button class="main" onclick="checkout(cart)">Đặt hàng</button>`
-      : `<p>Giỏ đang trống. Bấm “Thêm giỏ hàng” ở sản phẩm bạn thích.</p>`)
-  );
+function openCart(){
+  const rows = Object.entries(cart).map(([i,q]) =>
+    `<div class="row"><span>${PRODUCTS[i][0]}</span><span class="q" style="white-space:nowrap"><button onclick="change(${i},-1)">−</button> ${q}<button onclick="change(${i},1)">+</button></span></div><p class="price">${money(PRODUCTS[i][1]*q)}</p>`).join("");
+  show(`<h3>Giỏ hàng</h3>` + (rows ? rows + `<p>Tạm tính: <b class="price">${money(total(cart))}</b><br>Phí ship: <b>${shipText(cart)}</b></p><button class="main" onclick="checkout(cart)">Đặt hàng</button>` : "<p>Giỏ đang trống. Bấm “Thêm giỏ hàng” ở sản phẩm bạn thích.</p>"));
 }
-
-function checkout(items) {
-  show(
-    `<h3>Thông tin nhận hàng</h3>
-    <form id="f">
-      <input name="n" placeholder="Họ và tên" required>
-      <input name="p" type="tel" placeholder="Số điện thoại" pattern="0[0-9]{9}" title="10 số, bắt đầu bằng 0" required>
-      <textarea name="a" rows="3" placeholder="Địa chỉ: số nhà, đường, phường/xã, tỉnh/thành" required></textarea>
-      <input name="g" placeholder="Ghi chú (không bắt buộc)">
-      <p>Tổng gồm phí ship: <b class="price">${money(total(items) + SHOP.ship)}</b></p>
-      <p><small>Thông tin của bạn được shop lưu để giao hàng.</small></p>
-      <button class="main" type="submit">Tiếp tục thanh toán</button>
-    </form>`
-  );
-  $("f").onsubmit = e => {
-    e.preventDefault();
-    pay(items, Object.fromEntries(new FormData(e.target)));
-  };
+function checkout(items){
+  show(`<h3>Thông tin nhận hàng</h3>
+    <form id="f"><input name="n" placeholder="Họ và tên" required>
+    <input name="p" type="tel" placeholder="Số điện thoại" pattern="0[0-9]{9}" title="10 số, bắt đầu bằng 0" required>
+    <textarea name="a" placeholder="Địa chỉ: số nhà, đường, phường/xã, tỉnh/thành" required></textarea>
+    <input name="g" placeholder="Ghi chú (không bắt buộc)">
+    <p>Phí ship: <b>${shipText(items)}</b><br>Tổng thanh toán: <b class="price">${money(total(items)+shipFee(items))}</b></p>
+    <p><small>Thông tin của bạn được shop lưu để giao hàng.</small></p>
+    <button class="main">Tiếp tục thanh toán</button></form>`);
+  $("f").onsubmit = e => { e.preventDefault(); pay(items, Object.fromEntries(new FormData(e.target))); };
 }
-
-function pay(items, c) {
+function pay(items,c){
   const code = "DH" + Date.now().toString().slice(-6);
-  const sum = total(items) + SHOP.ship;
+  const sum = total(items) + shipFee(items);
   const hasBank = SHOP.bank && SHOP.account;
   const qr = `https://img.vietqr.io/image/${SHOP.bank}-${SHOP.account}-compact2.png?amount=${sum}&addInfo=${code}&accountName=${encodeURIComponent(SHOP.owner)}`;
-  const text = `ĐƠN HÀNG ${code}\n` +
-    Object.entries(items).map(([i, q]) => `- ${PRODUCTS[i][0]} x${q}: ${money(PRODUCTS[i][1] * q)}`).join("\n") +
-    `\nPhí ship: ${money(SHOP.ship)}\nTổng: ${money(sum)}\nTên: ${c.n}\nSĐT: ${c.p}\nĐịa chỉ: ${c.a}\nGhi chú: ${c.g}`;
-
-  if (SHOP.api) {
-    fetch(SHOP.api, {
-      method: "POST",
-      mode: "no-cors",
-      keepalive: true,
-      body: JSON.stringify({
-        code, name: c.n, phone: c.p, address: c.a, note: c.g, total: sum,
-        items: Object.entries(items).map(([i, q]) => `${PRODUCTS[i][0]} x${q}`).join(", ")
-      })
-    }).catch(() => {});
-  }
-
-  const bankHtml = hasBank
-    ? `<h3>1. Chuyển khoản</h3>
-       <img src="${qr}" alt="Mã QR chuyển khoản">
-       <p>${SHOP.bank} - <b>${SHOP.account}</b><br>${SHOP.owner}<br>Số tiền: <b>${money(sum)}</b><br>Nội dung: <b>${code}</b></p>`
-    : `<h3>1. Thanh toán</h3>
-       <p>Shop sẽ gửi số tài khoản cho bạn qua Zalo. Nội dung chuyển khoản: <b>${code}</b></p>`;
-
-  show(
-    bankHtml +
-    `<h3>2. Gửi đơn cho shop</h3>
-     <p>Bấm nút dưới, sau đó <b>dán</b> vào khung chat Zalo và bấm gửi. Đơn chỉ được nhận khi bạn đã gửi tin.</p>
-     <textarea id="order" rows="7" readonly></textarea>
-     <a class="btn main" id="send" target="_blank" rel="noopener" href="https://zalo.me/${SHOP.zalo}">Sao chép đơn và mở Zalo</a>
-     <p class="note-ok" id="copyStatus"></p>`
-  );
-
+    const text = `ĐƠN HÀNG ${code}\n` +
+    Object.entries(items).map(([i,q]) => `- ${PRODUCTS[i][0]} x${q}: ${money(PRODUCTS[i][1]*q)}`).join("\n") +
+    `\nPhí ship: ${shipText(items)}\nTổng: ${money(sum)}\nTên: ${c.n}\nSĐT: ${c.p}\nĐịa chỉ: ${c.a}\nGhi chú: ${c.g}`;
+  if (SHOP.api) fetch(SHOP.api, {method:"POST", mode:"no-cors", keepalive:true, body:JSON.stringify({
+    code, name:c.n, phone:c.p, address:c.a, note:c.g, total:sum,
+    items:Object.entries(items).map(([i,q]) => `${PRODUCTS[i][0]} x${q}`).join(", ")
+  })}).catch(() => {});
+  show((hasBank ? `<h3>1. Chuyển khoản</h3><img src="${qr}" alt="Mã QR chuyển khoản">
+    <p>${SHOP.bank} - <b>${SHOP.account}</b><br>${SHOP.owner}<br>Số tiền: <b>${money(sum)}</b><br>Nội dung: <b>${code}</b></p>` : `<h3>1. Thanh toán</h3><p>Shop sẽ gửi số tài khoản cho bạn qua Zalo. Nội dung chuyển khoản: <b>${code}</b></p>`) + `
+    <h3>2. Gửi đơn cho shop</h3><p>Bấm nút dưới, sau đó <b>dán</b> vào khung chat Zalo và bấm gửi. Đơn chỉ được nhận khi bạn đã gửi tin.</p>
+    <textarea id="order" rows="7" readonly></textarea>
+    <p id="copied"></p><a class="btn main" id="send" target="_blank" rel="noopener" href="https://zalo.me/${SHOP.zalo}">Sao chép đơn và mở Zalo</a>`);
   $("order").value = text;
   $("send").onclick = () => {
+    $("copied").textContent = "Đã sao chép nội dung đơn hàng!";
     $("order").select();
     try { document.execCommand("copy"); } catch {}
     navigator.clipboard?.writeText(text).catch(() => {});
-    $("copyStatus").textContent = "Đã sao chép nội dung đơn hàng!";
   };
 }
-
 $("name").textContent = SHOP.name;
 $("search").oninput = render;
 $("cartBtn").onclick = openCart;
-render();
-save();
+render(); save();
 </script>
 </body>
 </html>
