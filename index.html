@@ -32,24 +32,24 @@ dialog::backdrop{background:#0008}
 img{display:block;width:100%;max-width:280px;margin:10px auto}
 </style>
 </head>
-<script data-goatcounter="https://liki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<p style="text-align:center;font-size:12px;color:#5a6b63">
+  Lượt truy cập hôm nay: <span id="visitCount">…</span>
+</p>
 <script>
-const GC = "liki";   // mã GoatCounter của bạn
-const PASS_HASH = ""; // mã băm của mật khẩu
-
-$("search").addEventListener("keydown", async e => {
-  const v = e.target.value;
-  if (e.key !== "Enter" || !v.startsWith("#")) return;
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.slice(1)));
-  const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  e.target.value = ""; render();
-  if (!PASS_HASH) return show(`<p>Chép mã này vào PASS_HASH:</p><textarea rows="3">${hash}</textarea>`);
-  if (hash !== PASS_HASH) return;
+(async () => {
+  const day = new Date().toLocaleDateString("en-CA", {timeZone:"Asia/Ho_Chi_Minh"});
+  let counted = false;
+  try { counted = localStorage.getItem("visitDay") === day; } catch {}
   try {
-    const r = await (await fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`)).json();
-    show(`<h3>Lượt truy cập: ${r.count}</h3>`);
-  } catch { show("<p>Chưa lấy được số liệu. Kiểm tra mã GoatCounter và phần cài đặt.</p>"); }
-});
+    const url = `https://abacus.jasoncameron.dev/${counted ? "get" : "hit"}/nbhieuliki-shop/${day}`;
+    const data = await (await fetch(url)).json();
+    if (typeof data.value !== "number") throw 0;
+    document.getElementById("visitCount").textContent = data.value;
+    try { localStorage.setItem("visitDay", day); } catch {}
+  } catch {
+    document.getElementById("visitCount").parentElement.hidden = true;
+  }
+})();
 </script>
 <body>
 <header><div class="wrap"><h1 id="name"></h1><p>Chọn linh kiện, chuyển khoản, shop xác nhận qua Zalo. ƯU ĐÃI MUA 2 SP ĐƯỢC FREE SHIP.</p></div></header>
