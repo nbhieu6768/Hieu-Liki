@@ -32,6 +32,25 @@ dialog::backdrop{background:#0008}
 img{display:block;width:100%;max-width:280px;margin:10px auto}
 </style>
 </head>
+  <script data-goatcounter="https://liki.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+const GC = "liki";   // mã GoatCounter của bạn
+const PASS_HASH = ""; // mã băm của mật khẩu
+
+$("search").addEventListener("keydown", async e => {
+  const v = e.target.value;
+  if (e.key !== "Enter" || !v.startsWith("#")) return;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v.slice(1)));
+  const hash = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  e.target.value = ""; render();
+  if (!PASS_HASH) return show(`<p>Chép mã này vào PASS_HASH:</p><textarea rows="3">${hash}</textarea>`);
+  if (hash !== PASS_HASH) return;
+  try {
+    const r = await (await fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`)).json();
+    show(`<h3>Lượt truy cập: ${r.count}</h3>`);
+  } catch { show("<p>Chưa lấy được số liệu. Kiểm tra mã GoatCounter và phần cài đặt.</p>"); }
+});
+</script>
 <body>
 <header><div class="wrap"><h1 id="name"></h1><p>Chọn linh kiện, chuyển khoản, shop xác nhận qua Zalo. ƯU ĐÃI MUA 2 SP ĐƯỢC FREE SHIP.</p></div></header>
 <main class="wrap">
