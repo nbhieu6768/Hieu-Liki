@@ -46,9 +46,9 @@ const SHOP = {
   name: "Nguyễn Bá Hiếu | Liki",
   zalo: "0985335398",
   api: "",         // dán link Google Apps Script (đuôi /exec) để lưu đơn
-  bank: "",        // mã ngân hàng, vd "MB", "VCB", "TCB"
-  account: "",     // số tài khoản
-  owner: "",       // tên chủ tài khoản, không dấu
+  bank: "TCB",        // mã ngân hàng, vd "MB", "VCB", "TCB"
+  account: "19075080825014",     // số tài khoản
+  owner: "NGUYEN BA HIEU",       // tên chủ tài khoản, không dấu
   ship: 30000      // phí ship
 };
 const PRODUCTS = [ // [tên, giá, mô tả] - giá đang là giá ví dụ
@@ -122,7 +122,7 @@ function pay(items,c){
   const sum = total(items) + SHOP.ship;
   const hasBank = SHOP.bank && SHOP.account;
   const qr = `https://img.vietqr.io/image/${SHOP.bank}-${SHOP.account}-compact2.png?amount=${sum}&addInfo=${code}&accountName=${encodeURIComponent(SHOP.owner)}`;
-    const text = `ĐƠN HÀNG ${code}\n` +
+  const text = `ĐƠN HÀNG ${code}\n` +
     Object.entries(items).map(([i,q]) => `- ${PRODUCTS[i][0]} x${q}: ${money(PRODUCTS[i][1]*q)}`).join("\n") +
     `\nPhí ship: ${money(SHOP.ship)}\nTổng: ${money(sum)}\nTên: ${c.n}\nSĐT: ${c.p}\nĐịa chỉ: ${c.a}\nGhi chú: ${c.g}`;
   if (SHOP.api) fetch(SHOP.api, {method:"POST", mode:"no-cors", keepalive:true, body:JSON.stringify({
